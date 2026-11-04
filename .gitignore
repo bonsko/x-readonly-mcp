@@ -1,0 +1,5 @@
+node_modules/
+probe.mjs
+auth.json
+*.log
+.DS_Store

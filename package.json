@@ -1,0 +1,31 @@
+{
+  "name": "x-readonly-mcp",
+  "version": "1.0.0",
+  "description": "Read-only MCP server for X/Twitter: search, profiles, timelines, trends. No write paths.",
+  "type": "module",
+  "bin": {
+    "x-readonly-mcp": "server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "twitter",
+    "x",
+    "read-only",
+    "llm",
+    "agent"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bonsko/x-readonly-mcp.git"
+  },
+  "dependencies": {
+    "emusks": "^2.3.20"
+  }
+}

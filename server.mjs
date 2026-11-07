@@ -35,6 +35,18 @@ function client() {
 // ---------- shaping ----------
 const clip = (s, n) => (typeof s === "string" && s.length > n ? s.slice(0, n) + "…" : s || "");
 
+// Explore's JSON is a tree that X reshapes without notice; collect trend labels
+// wherever they sit instead of hard-coding a path through it.
+function trendNames(node, out = []) {
+  if (Array.isArray(node)) node.forEach((n) => trendNames(n, out));
+  else if (node && typeof node === "object") {
+    if (node.itemContent?.__typename === "TimelineTrend" && node.itemContent.name)
+      out.push(node.itemContent.name);
+    else Object.values(node).forEach((n) => trendNames(n, out));
+  }
+  return out;
+}
+
 function fmtTweet(t) {
   const u = t.user?.username ?? t.in_reply_to_screen_name ?? "?";
   const st = t.stats || t.engagement || {};
@@ -212,13 +224,10 @@ async function callTool(name, args = {}) {
       return `${tweets.length} post(s) in thread\n\n${tweets.slice(0, count).map(fmtTweet).join("\n\n")}`;
     }
     case "trends": {
-      const r = await c.trends.explore();
-      const list =
-        r?.trends || r?.items || (Array.isArray(r) ? r : Object.values(r || {}).flat().filter(Boolean));
-      return list
-        .slice(0, 40)
-        .map((t, i) => `${i + 1}. ${t.name || t.trend || t.query || JSON.stringify(t).slice(0, 80)}`)
-        .join("\n");
+      // Explore now returns a SegmentedTimelines tree; walk it rather than
+      // depending on one path that X moves around.
+      const names = [...new Set(trendNames(await c.trends.explore()))].slice(0, 40);
+      return names.length ? names.map((n, i) => `${i + 1}. ${n}`).join("\n") : "no trends returned";
     }
     case "home": {
       const fn = args.kind === "home" ? c.timelines.home : c.timelines.homeLatest;
